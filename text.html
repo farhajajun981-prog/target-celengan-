@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Target Celengan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4e54c8;
+            --secondary: #8f94fb;
+            --success: #2ecc71;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container Utama */
+        .app-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            animation: fadeIn 0.8s ease;
+        }
+
+        /* Header & Settings Button */
+        .header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            padding: 20px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .settings-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* Sections */
+        .section {
+            padding: 25px;
+            display: none; /* Hidden by default */
+        }
+
+        .section.active {
+            display: block;
+            animation: slideUp 0.5s ease;
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Upload Image Style */
+        .image-upload-wrapper {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #ccc;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-upload-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .upload-placeholder {
+            text-align: center;
+            color: #888;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 84, 200, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Tracker Display */
+        .target-display {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .target-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .money-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Progress Bar (Download Effect) */
+        .progress-container {
+            width: 100%;
+            background: #e0e0e0;
+            border-radius: 20px;
+            height: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, #2ecc71, #09b854);
+            width: 0%;
+            border-radius: 20px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); /* Efek smooth seperti download */
+            position: relative;
+        }
+
+        /* Efek garis bergerak (Stripes) */
+        .progress-bar::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(
+                -45deg,
+                rgba(255, 255, 255, .2) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, .2) 50%,
+                rgba(255, 255, 255, .2) 75%,
+                transparent 75%,
+                transparent
+            );
+            z-index: 1;
+            background-size: 50px 50px;
+            animation: move 2s linear infinite;
+        }
+
+        .percentage-text {
+            text-align: right;
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* Modal Settings & Notif */
+        .modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            width: 100%;
+            animation: popIn 0.3s ease;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .modal-info {
+            text-align: left;
+            margin: 15px 0;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .modal-info p {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .close-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        @keyframes move { 0% { background-position: 0 0; } 100% { background-position: 50px 50px; } }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <h2><i class="fas fa-piggy-bank"></i> Target Celengan</h2>
+        <button class="settings-btn" onclick="openSettings()">
+            <i class="fas fa-cog"></i>
+        </button>
+    </header>
+
+    <div id="setup-section" class="section active">
+        <h3 style="margin-bottom: 20px; text-align: center;">Mau nabung apa hari ini?</h3>
+        
+        <div class="image-upload-wrapper" onclick="document.getElementById('file-input').click()">
+            <input type="file" id="file-input" accept="image/*" onchange="previewImage(event)" hidden>
+            <img id="preview-img" src="" alt="Preview">
+            <div class="upload-placeholder" id="upload-text">
+                <i class="fas fa-camera fa-2x"></i>
+                <p>Pilih Gambar Target</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Nama Barang / Target</label>
+            <input type="text" id="target-name" class="form-control" placeholder="Contoh: iPhone 15">
+        </div>
+
+        <div class="form-group">
+            <label>Harga Target (Rp)</label>
+            <input type="number" id="target-price" class="form-control" placeholder="Contoh: 1500000">
+        </div>
+
+        <div class="form-group">
+            <label>Target Nabung Per Hari (Rp)</label>
+            <input type="number" id="daily-target" class="form-control" placeholder="Contoh: 5000">
+        </div>
+
+        <button class="btn btn-primary" onclick="startSaving()">Mulai Menabung</button>
+    </div>
+
+    <div id="tracker-section" class="section">
+        <div class="target-display">
+            <img id="display-img" src="" alt="Target" class="target-image">
+            <h2 id="display-name">Nama Barang</h2>
+            <p style="color: #666; font-size: 0.9rem;">Target Harian: <span id="display-daily"></span></p>
+        </div>
+
+        <div class="money-info">
+            <span id="current-money">Rp 0</span>
+            <span id="target-money">Rp 0</span>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="percentage-text" id="percentage-text">0%</div>
+
+        <hr style="margin: 20px 0; border: 1px solid #eee;">
+
+        <div class="form-group">
+            <label>Tambah Tabungan Hari Ini</label>
+            <input type="number" id="add-amount" class="form-control" placeholder="Masukkan nominal (Rp)">
+        </div>
+        <button class="btn btn-success" onclick="addMoney()"><i class="fas fa-download"></i> Tambah Saldo</button>
+        <button class="btn" style="background: #e74c3c; color: white; margin-top: 10px;" onclick="resetData()">Reset / Ganti Target</button>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-cog"></i> Pengaturan</h3>
+            <div class="modal-info">
+                <p><strong>Nama Browser:</strong> Target Celengan</p>
+                <p><strong>Developer:</strong> @parhann</p>
+                <p><strong>Business:</strong> <a href="mailto:farhanmardiansah11@yahoo.com">farhanmardiansah11@yahoo.com</a></p>
+                <p><strong>WhatsApp:</strong> <a href="https://wa.me/62895372436080" target="_blank">+62 895 3724 36080</a></p>
+            </div>
+            <button class="close-btn" onclick="closeSettings()">Tutup</button>
+        </div>
+    </div>
+
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <i class="fas fa-check-circle fa-4x" style="color: var(--success); margin-bottom: 15px;"></i>
+            <h3>Tabungan Selesai! ✅</h3>
+            <p id="success-message" style="margin-bottom: 20px; line-height: 1.6;"></p>
+            <button class="btn btn-primary" onclick="closeSuccess()">Mantap!</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Variables State
+    let targetData = {
+        name: '',
+        total: 0,
+        daily: 0,
+        current: 0,
+        startDate: null,
+        imageSrc: ''
+    };
+
+    // Load data from LocalStorage on startup
+    window.onload = function() {
+        const savedData = localStorage.getItem('celenganData');
+        if (savedData) {
+            targetData = JSON.parse(savedData);
+            if (targetData.name) {
+                showTracker();
+            }
+        }
+    };
+
+    // Format Rupiah
+    const formatRupiah = (number) => {
+        return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    };
+
+    // Preview Image Logic
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview-img').src = e.target.result;
+                document.getElementById('preview-img').style.display = 'block';
+                document.getElementById('upload-text').style.display = 'none';
+                targetData.imageSrc = e.target.result; // Store Base64 string
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Start Saving Logic
+    function startSaving() {
+        const name = document.getElementById('target-name').value;
+        const price = parseInt(document.getElementById('target-price').value);
+        const daily = parseInt(document.getElementById('daily-target').value);
+        
+        if (!name || !price || !daily || !targetData.imageSrc) {
+            alert("Mohon lengkapi semua data dan gambar!");
+            return;
+        }
+
+        targetData.name = name;
+        targetData.total = price;
+        targetData.daily = daily;
+        targetData.current = 0;
+        targetData.startDate = new Date().getTime();
+
+        saveData();
+        showTracker();
+    }
+
+    // Switch to Tracker View
+    function showTracker() {
+        document.getElementById('setup-section').classList.remove('active');
+        document.getElementById('tracker-section').classList.add('active');
+
+        // Update UI Elements
+        document.getElementById('display-img').src = targetData.imageSrc;
+        document.getElementById('display-name').innerText = targetData.name;
+        document.getElementById('display-daily').innerText = formatRupiah(targetData.daily) + "/hari";
+        document.getElementById('target-money').innerText = formatRupiah(targetData.total);
+        
+        updateProgress();
+    }
+
+    // Add Money Logic (Download Effect)
+    function addMoney() {
+        const inputAmount = document.getElementById('add-amount');
+        const amount = parseInt(inputAmount.value);
+
+        if (!amount || amount <= 0) {
+            alert("Masukkan nominal yang valid!");
+            return;
+        }
+
+        // Add amount
+        targetData.current += amount;
+        
+        // Cek jika kelebihan
+        if (targetData.current > targetData.total) {
+            targetData.current = targetData.total;
+        }
+
+        saveData();
+        inputAmount.value = ''; // Reset input
+        updateProgress();
+
+        // Check completion
+        if (targetData.current >= targetData.total) {
+            setTimeout(showSuccess, 1000); // Delay sedikit biar animasi bar selesai
+        }
+    }
+
+    // Update Progress Bar & Text
+    function updateProgress() {
+        const percentage = Math.min((targetData.current / targetData.total) * 100, 100).toFixed(1);
+        
+        document.getElementById('current-money').innerText = formatRupiah(targetData.current);
+        document.getElementById('progress-bar').style.width = percentage + "%";
+        document.getElementById('percentage-text').innerText = percentage + "% Selesai";
+    }
+
+    // Show Success Modal
+    function showSuccess() {
+        const now = new Date().getTime();
+        const start = targetData.startDate;
+        const diffTime = Math.abs(now - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+        
+        const msg = `Selamat! Target <b>${targetData.name}</b> telah tercapai.<br>
+        Ini adalah tabungan yang Anda kerjakan selama <b>${diffDays} hari</b>.<br>
+        Jangan putus asa untuk impian selanjutnya!`;
+
+        document.getElementById('success-message').innerHTML = msg;
+        document.getElementById('success-modal').style.display = 'flex';
+        
+        // Trigger confetti effect (simpel pake emoji di background kalau mau, tapi text cukup)
+    }
+
+    // Settings Modal Logic
+    function openSettings() {
+        document.getElementById('settings-modal').style.display = 'flex';
+    }
+
+    function closeSettings() {
+        document.getElementById('settings-modal').style.display = 'none';
+    }
+    
+    function closeSuccess() {
+        document.getElementById('success-modal').style.display = 'none';
+    }
+
+    // Reset Data
+    function resetData() {
+        if(confirm("Yakin ingin mereset data dan mulai target baru?")) {
+            localStorage.removeItem('celenganData');
+            location.reload();
+        }
+    }
+
+    // Save to LocalStorage
+    function saveData() {
+        localStorage.setItem('celenganData', JSON.stringify(targetData));
+    }
+</script>
+
+</body>
+</html>
